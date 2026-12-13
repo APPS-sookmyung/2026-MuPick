@@ -16,7 +16,7 @@ export default function HomePage() {
   useEffect(() => {
     const fetchMusicals = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/performances');
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/performances`);
 
         if (!response.ok) {
           throw new Error('공연 데이터를 불러오지 못했습니다.');
