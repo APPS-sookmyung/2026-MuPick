@@ -1,7 +1,10 @@
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import MusicalCard from '../components/MusicalCard';
 import './HomePage.css';
+
+// 페이지 버튼 하나의 대략적인 너비 + 간격 (CSS와 맞춰서 조정)
+const PAGE_BTN_WIDTH = 34; // 버튼 너비(약 28px) + gap(6px)
+const ARROW_BTN_WIDTH = 34; // < > 버튼 너비 + gap
 
 export default function HomePage() {
   const [musicalsData, setMusicalsData] = useState([]);
@@ -9,6 +12,9 @@ export default function HomePage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [pagesPerBlock, setPagesPerBlock] = useState(5);
+
+  const paginationRef = useRef(null);
 
   const itemsPerPage = 12;
 
@@ -35,6 +41,24 @@ export default function HomePage() {
     fetchMusicals();
   }, []);
 
+  // 페이지네이션 너비에 맞춰 한 번에 보여줄 페이지 수 계산
+  useEffect(() => {
+    const el = paginationRef.current;
+    if (!el) return;
+
+    const calculate = () => {
+      const available = el.clientWidth - ARROW_BTN_WIDTH * 2;
+      const count = Math.max(1, Math.floor(available / PAGE_BTN_WIDTH));
+      setPagesPerBlock(count);
+    };
+
+    calculate();
+
+    const observer = new ResizeObserver(calculate);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loading, error]); // 로딩이 끝나 pagination이 렌더링된 뒤에 연결
+
   // 검색 필터링
   const filteredMusicals = musicalsData.filter((m) => {
     const term = searchTerm.toLowerCase().trim();
@@ -57,6 +81,18 @@ export default function HomePage() {
     startIndex,
     startIndex + itemsPerPage
   );
+
+  // 블록 계산 (예: pagesPerBlock=5 → 1~5, 6~10, 11~15 ...)
+  const currentBlock = Math.floor((currentPage - 1) / pagesPerBlock);
+  const blockStart = currentBlock * pagesPerBlock + 1;
+  const blockEnd = Math.min(blockStart + pagesPerBlock - 1, totalPages);
+  const visiblePages = Array.from(
+    { length: blockEnd - blockStart + 1 },
+    (_, i) => blockStart + i
+  );
+
+  const hasPrevBlock = blockStart > 1;
+  const hasNextBlock = blockEnd < totalPages;
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
@@ -95,27 +131,27 @@ export default function HomePage() {
         <div className="no-result">검색 결과가 없습니다.</div>
       )}
 
-      <div className="pagination">
+      <div className="pagination" ref={paginationRef}>
         <button
-          disabled={currentPage === 1}
-          onClick={() => setCurrentPage((prev) => prev - 1)}
+          disabled={!hasPrevBlock}
+          onClick={() => setCurrentPage(blockStart - pagesPerBlock)}
         >
           &lt;
         </button>
 
-        {Array.from({ length: totalPages }, (_, index) => (
+        {visiblePages.map((page) => (
           <button
-            key={index + 1}
-            className={currentPage === index + 1 ? 'active' : ''}
-            onClick={() => setCurrentPage(index + 1)}
+            key={page}
+            className={currentPage === page ? 'active' : ''}
+            onClick={() => setCurrentPage(page)}
           >
-            {index + 1}
+            {page}
           </button>
         ))}
 
         <button
-          disabled={currentPage === totalPages}
-          onClick={() => setCurrentPage((prev) => prev + 1)}
+          disabled={!hasNextBlock}
+          onClick={() => setCurrentPage(blockEnd + 1)}
         >
           &gt;
         </button>

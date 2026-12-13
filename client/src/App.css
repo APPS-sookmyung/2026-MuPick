@@ -1,0 +1,16 @@
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding : 8px;
+}
+
+.app-main {
+  flex: 1; /* 남는 공간을 차지해서 푸터를 맨 아래로 밀어냄 */
+}
+
+.app-footer {
+  margin-left: -8px;
+  margin-right: -8px;
+  margin-bottom: -8px;
+}

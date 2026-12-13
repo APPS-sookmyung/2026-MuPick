@@ -6,30 +6,32 @@ export default function Header() {
 
   return (
     <header className="app-header">
-      <Link to="/home" className="header-logo">
-        MuPick
-      </Link>
+      <div className="header-inner">
+        <Link to="/home" className="header-logo">
+          MuPick
+        </Link>
 
-      <nav className="header-nav">
-        <Link 
-          to="/home" 
-          className={`nav-link ${location.pathname === '/home' ? 'active' : ''}`}
-        >
-          홈
-        </Link>
-        <Link 
-          to="/recommend" 
-          className={`nav-link ${location.pathname === '/recommend' ? 'active' : ''}`}
-        >
-          추천
-        </Link>
-        <Link 
-          to="/mypage" 
-          className={`nav-link ${location.pathname === '/mypage' ? 'active' : ''}`}
-        >
-          마이페이지
-        </Link>
-      </nav>
+        <nav className="header-nav">
+          <Link 
+            to="/home" 
+            className={`nav-link ${location.pathname === '/home' ? 'active' : ''}`}
+          >
+            홈
+          </Link>
+          <Link 
+            to="/recommend" 
+            className={`nav-link ${location.pathname === '/recommend' ? 'active' : ''}`}
+          >
+            추천
+          </Link>
+          <Link 
+            to="/mypage" 
+            className={`nav-link ${location.pathname === '/mypage' ? 'active' : ''}`}
+          >
+            마이페이지
+          </Link>
+        </nav>
+      </div>
     </header>
   );
 }

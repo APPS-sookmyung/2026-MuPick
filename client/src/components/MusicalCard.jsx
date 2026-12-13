@@ -7,6 +7,7 @@ export default function MusicalCard({ musical }) {
   return (
     <div
       className="musical-card"
+      style={{ '--poster': `url("${musical.poster}")` }}
       onClick={() => navigate(`/musical/${musical.id}`)}
     >
       <img

@@ -1,9 +1,10 @@
-
+import { useNavigate } from 'react-router-dom';
 import { logout } from '../firebase';
 import { deleteUserData } from '../services/userService';
 import './MyPage.css';
 
 export default function MyPage({ favorites = [], user }) {
+  const navigate = useNavigate();
   const userName = user?.displayName || '사용자';
 
   // 로그아웃 처리
@@ -52,18 +53,27 @@ export default function MyPage({ favorites = [], user }) {
 
       <ul className="fav-list">
         {favorites.length > 0 ? (
-          favorites.map((f) => (
-            <li
-              key={f.musicalId || f.id}
-              className="fav-item"
-            >
-              {f.name || f.title}
-              {' - '}
-              <span className="tag-badge">
-                #{f.selectedTag}
-              </span>
-            </li>
-          ))
+          favorites.map((f) => {
+            const musicalId = f.musicalId || f.id;
+            // 새 데이터(selectedTags 배열)와 기존 데이터(selectedTag 문자열) 모두 처리
+            const tags = f.selectedTags ?? (f.selectedTag ? [f.selectedTag] : []);
+
+            return (
+              <li
+                key={musicalId}
+                className="fav-item"
+                onClick={() => navigate(`/musical/${musicalId}`)}
+              >
+                {f.name || f.title}
+                {tags.length > 0 && ' - '}
+                {tags.map((t) => (
+                  <span key={t} className="tag-badge">
+                    #{t}
+                  </span>
+                ))}
+              </li>
+            );
+          })
         ) : (
           <li
             className="fav-item"

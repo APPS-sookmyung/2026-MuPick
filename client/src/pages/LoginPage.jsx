@@ -25,7 +25,7 @@ export default function LoginPage({ setUser }) {
       const user = await signInAsGuest();
       if (setUser) setUser(user);
 
-      alert("게스트로 접속합니다.");
+      alert("게스트로 접속합니다. (정보가 저장되지 않습니다.)");
       navigate('/home');
     } catch (error) {
       console.error(error);

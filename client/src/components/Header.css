@@ -1,16 +1,22 @@
 /* components/Header.css */
 .app-header {
-  padding: 12px 16px; /* 20px → 줄임 */
   position: sticky;
   top: 0;
   z-index: 1000;
   background-color: #ffffff;
+}
+
+.header-inner {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  box-sizing: border-box;
   border-bottom: 1px solid #e5e4e7;
-  padding: 20px;
 
   display: flex;
   align-items: center;
-  justify-content: space-between; /* 로고 왼쪽, 메뉴 오른쪽 배치 */
+  justify-content: space-between;
 }
 
 .header-logo {

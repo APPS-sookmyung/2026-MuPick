@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { addFavorite, removeFavorite } from '../services/userService';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import './MusicalPage.css';
 
 export default function MusicalPage({ user, favorites, setFavorites }) {
@@ -44,6 +45,11 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
   const isLiked = favorites.some(
     (f) => String(f.musicalId || f.id) === String(musical?.id)
   );
+  
+  const tags = [
+    musical?.production,
+    ...(musical?.feature || [])
+  ].filter(Boolean);
 
   // 찜하기 / 찜 취소
   const toggleFavorite = async () => {
@@ -63,9 +69,7 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
         )
       );
     } else {
-      const selectedTag = '비극적 스토리';
-
-      await addFavorite(user.uid, musical, selectedTag);
+      await addFavorite(user.uid, musical, tags);
 
       setFavorites([
         ...favorites,
@@ -74,7 +78,7 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
           id: musical.id,
           name: musical.name,
           poster: musical.poster,
-          selectedTag: selectedTag
+          selectedTags: tags
         }
       ]);
     }
@@ -145,10 +149,6 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
         </p>
 
         <p className="detail-meta">
-          공연 기간: {musical.start_date} ~ {musical.end_date}
-        </p>
-
-        <p className="detail-meta">
           공연 시간: {musical.time}
           {' | '}
           관람 연령: {musical.age}
@@ -158,23 +158,21 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
           {musical.plot}
         </p>
 
-        <p className="detail-meta">
-          프로덕션: {musical.production}
-        </p>
-
-        {musical.feature?.length > 0 && (
-          <p className="tag-info">
-            특징: {musical.feature.join(', ')}
-          </p>
-        )}
-
         <button className="like-btn" onClick={toggleFavorite}>
-          {isLiked ? '❤️ 찜 취소' : '🤍 찜하기'}
+          {isLiked ? (
+            <>
+              <FaHeart className="heart-icon liked" /> 찜 취소
+            </>
+          ) : (
+            <>
+              <FaRegHeart className="heart-icon" /> 찜 하기
+            </>
+          )}
         </button>
 
         {isLiked && (
           <p className="tag-info">
-            선택된 이유 태그: #비극적 스토리
+            작품 태그: {tags.map((t) => `#${t}`).join(' ')}
           </p>
         )}
       </div>

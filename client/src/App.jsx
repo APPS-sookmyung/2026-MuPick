@@ -4,7 +4,9 @@ import { auth } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { getUserFavorites } from './services/userService';
 
+import './App.css';
 import Header from './components/Header';
+import Footer from './components/Footer';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import MusicalPage from './pages/MusicalPage';
@@ -41,51 +43,51 @@ export default function App() {
   /* 라우팅 및 접근 제어 */
   return (
     <Router>
-      <div style={{
-          padding: user ? '0px 30px 60px 30px' : '0px',
-          height: '100%',
-          boxSizing: 'border-box'
-        }}
-      >
+      <div className="app-layout">
         {user && <Header />}
-        <Routes>
-          {/* 로그인 안 되어 있으면 로그인 페이지, 되어 있으면 /home으로 이동 */}
-          <Route 
-            path="/" 
-            element={user ? <Navigate to="/home" /> : <LoginPage setUser={setUser} />} 
-          />
 
-          {/* 로그인된 사용자만 접근 가능하도록 접근 제어 및 경로 설정 */}
-          <Route 
-            path="/home" 
-            element={user ? <HomePage user={user} /> : <Navigate to="/" />} 
-          />
-          <Route 
-            path="/musical/:id" 
-            element={
-              user ? (
-                <MusicalPage 
-                  user={user} 
-                  favorites={favorites} 
-                  setFavorites={setFavorites} 
-                />
-              ) : (
-                <Navigate to="/" />
-              )
-            } 
-          />
-          <Route 
-            path="/recommend" 
-            element={user ? <RecommendPage user={user} /> : <Navigate to="/" />} 
-          />
-          <Route 
-            path="/mypage" 
-            element={
-              user ? <MyPage favorites={favorites} user={user} />
-              : <Navigate to="/" />
-            }
-          />
-        </Routes>
+        <main className="app-main">
+          <Routes>
+            {/* 로그인 안 되어 있으면 로그인 페이지, 되어 있으면 /home으로 이동 */}
+            <Route 
+              path="/" 
+              element={user ? <Navigate to="/home" /> : <LoginPage setUser={setUser} />} 
+            />
+
+            {/* 로그인된 사용자만 접근 가능하도록 접근 제어 및 경로 설정 */}
+            <Route 
+              path="/home" 
+              element={user ? <HomePage user={user} /> : <Navigate to="/" />} 
+            />
+            <Route 
+              path="/musical/:id" 
+              element={
+                user ? (
+                  <MusicalPage 
+                    user={user} 
+                    favorites={favorites} 
+                    setFavorites={setFavorites} 
+                  />
+                ) : (
+                  <Navigate to="/" />
+                )
+              } 
+            />
+            <Route 
+              path="/recommend" 
+              element={user ? <RecommendPage user={user} /> : <Navigate to="/" />} 
+            />
+            <Route 
+              path="/mypage" 
+              element={
+                user ? <MyPage favorites={favorites} user={user} />
+                : <Navigate to="/" />
+              }
+            />
+          </Routes>
+        </main>
+
+        {user && <Footer />}
       </div>
     </Router>
   );

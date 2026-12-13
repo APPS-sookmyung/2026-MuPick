@@ -1,13 +1,37 @@
 .musical-card {
+  position: relative;
+  isolation: isolate; /* 배경 레이어(z-index -1, -2)가 카드 안에 갇히도록 */
   display: flex;
   flex-direction: column;
-  padding: 8px;
+  padding: 15px;
   border: 1px solid #f0f0f0;
   border-radius: 10px;
-  background-color: #fff;
+  background-color: #222; /* 이미지 로딩 전 대체색 */
   box-sizing: border-box;
-  height: 100%; /* 그리드 셀 높이에 맞춤 */
+  height: 100%;
   overflow: hidden;
+  cursor: pointer;
+}
+
+/* 블러 처리한 포스터 배경 */
+.musical-card::before {
+  content: '';
+  position: absolute;
+  inset: -20px; /* 블러로 가장자리가 흐려지는 걸 카드 밖으로 밀어냄 */
+  background-image: var(--poster);
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px);
+  z-index: -2;
+}
+
+/* 글자가 잘 보이도록 어두운 막 */
+.musical-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(144, 144, 144, 0.2);
+  z-index: -1;
 }
 
 .musical-card:active {
@@ -15,12 +39,14 @@
 }
 
 .poster-img {
-  width: 100%;
-  flex: 1; /* 카드 내부에서 남은 높이에 맞춰 자동 축소/확대 */
-  min-height: 0; /* flex 자식 요소의 넘침 방지 */
+  display: block;
+  width: 80%;              /* 포스터 크기: 줄이려면 70%, 키우려면 90% */
+  aspect-ratio: 2 / 3;
+  flex: none;
+  margin: 0 auto 12px;     /* 가운데 정렬 */
   object-fit: cover;
   border-radius: 6px;
-  margin-bottom: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .card-info {
@@ -28,13 +54,13 @@
   flex-direction: column;
   gap: 2px;
   width: 100%;
-  flex-shrink: 0; /* 텍스트 영역은 줄어들지 않고 형태 유지 */
+  flex-shrink: 0;
 }
 
 .musical-title {
   font-size: 13px;
   font-weight: bold;
-  color: #222;
+  color: #fff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -42,5 +68,8 @@
 
 .musical-meta {
   font-size: 11px;
-  color: #777;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
