@@ -1,43 +1,80 @@
-import { useState } from 'react';
-import musicalsData from '../mock/musical_dummy.json';
+
+import { useState, useEffect } from 'react';
 import MusicalCard from '../components/MusicalCard';
 import './HomePage.css';
 
 export default function HomePage() {
+  const [musicalsData, setMusicalsData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 12; // 6개씩 표시
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // 1. 검색 필터링
+  const itemsPerPage = 12;
+
+  // FastAPI에서 공연 데이터 가져오기
+  useEffect(() => {
+    const fetchMusicals = async () => {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/performances');
+
+        if (!response.ok) {
+          throw new Error('공연 데이터를 불러오지 못했습니다.');
+        }
+
+        const data = await response.json();
+        setMusicalsData(data);
+      } catch (err) {
+        console.error('공연 데이터 조회 실패:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMusicals();
+  }, []);
+
+  // 검색 필터링
   const filteredMusicals = musicalsData.filter((m) => {
     const term = searchTerm.toLowerCase().trim();
+
     return (
-      m.title.toLowerCase().includes(term) ||
-      m.genre.toLowerCase().includes(term) ||
-      m.venue.toLowerCase().includes(term)
+      m.name?.toLowerCase().includes(term) ||
+      m.genre?.some((g) => g.toLowerCase().includes(term)) ||
+      m.volume?.toLowerCase().includes(term)
     );
   });
 
-  // 2. 페이지 계산 (최소 1페이지 보장)
-  // 2️⃣ 총 페이지 수 계산
-  const totalPages = Math.max(1, Math.ceil(filteredMusicals.length / itemsPerPage));
+  // 페이지 계산
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredMusicals.length / itemsPerPage)
+  );
 
-  // 3️⃣ 🎯 현재 페이지의 12개 데이터만 정확하게 자르기 (Slice)
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  
-  // filteredMusicals를 slice하므로 원본이 변형되지 않고 항상 12개 이하만 잘려나옵니다.
-  const currentMusicals = filteredMusicals.slice(startIndex, endIndex);
+  const currentMusicals = filteredMusicals.slice(
+    startIndex,
+    startIndex + itemsPerPage
+  );
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
   };
 
+  if (loading) {
+    return <div className="home-container">공연 데이터를 불러오는 중...</div>;
+  }
+
+  if (error) {
+    return <div className="home-container">오류: {error}</div>;
+  }
+
   return (
     <div className="home-container">
       <h2 className="page-title">뮤지컬 데이터 조회</h2>
-      
+
       <div className="search-container">
         <input
           type="text"
@@ -58,15 +95,14 @@ export default function HomePage() {
         <div className="no-result">검색 결과가 없습니다.</div>
       )}
 
-      {/* 페이지네이션 (항상 표시되도록 수정) */}
       <div className="pagination">
-        <button 
-          disabled={currentPage === 1} 
+        <button
+          disabled={currentPage === 1}
           onClick={() => setCurrentPage((prev) => prev - 1)}
         >
           &lt;
         </button>
-        
+
         {Array.from({ length: totalPages }, (_, index) => (
           <button
             key={index + 1}
@@ -77,8 +113,8 @@ export default function HomePage() {
           </button>
         ))}
 
-        <button 
-          disabled={currentPage === totalPages} 
+        <button
+          disabled={currentPage === totalPages}
           onClick={() => setCurrentPage((prev) => prev + 1)}
         >
           &gt;
