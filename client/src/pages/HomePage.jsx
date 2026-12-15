@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import MusicalCard from '../components/MusicalCard';
 import './HomePage.css';
 
@@ -8,15 +9,24 @@ const ARROW_BTN_WIDTH = 34; // < > 버튼 너비 + gap
 
 export default function HomePage() {
   const [musicalsData, setMusicalsData] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState(
+    () => sessionStorage.getItem('home-search-term') || ''
+  );
+  const [searchParams, setSearchParams] = useSearchParams();
+  const currentPage = Number(searchParams.get('page')) || 1;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagesPerBlock, setPagesPerBlock] = useState(5);
-
   const paginationRef = useRef(null);
-
   const itemsPerPage = 12;
+
+  const setCurrentPage = (page) => {
+    setSearchParams(page === 1 ? {} : { page }, { replace: false });
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
 
   // FastAPI에서 공연 데이터 가져오기
   useEffect(() => {
@@ -51,13 +61,21 @@ export default function HomePage() {
       const count = Math.max(1, Math.floor(available / PAGE_BTN_WIDTH));
       setPagesPerBlock(count);
     };
-
     calculate();
-
     const observer = new ResizeObserver(calculate);
     observer.observe(el);
     return () => observer.disconnect();
   }, [loading, error]); // 로딩이 끝나 pagination이 렌더링된 뒤에 연결
+
+  useLayoutEffect(() => {
+    if (loading) return;
+
+    const saved = sessionStorage.getItem('home-scroll-y');
+    if (saved !== null) {
+      window.scrollTo(0, Number(saved));
+      sessionStorage.removeItem('home-scroll-y');
+    }
+  }, [loading]);
 
   // 검색 필터링
   const filteredMusicals = musicalsData.filter((m) => {
@@ -94,9 +112,22 @@ export default function HomePage() {
   const hasPrevBlock = blockStart > 1;
   const hasNextBlock = blockEnd < totalPages;
 
+  // 페이지 번호 버튼 클릭 전용 (스크롤 O)
+  const goToPage = (page) => {
+    setSearchParams(page === 1 ? {} : { page }, { replace: false });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // 검색 등으로 내부적으로 페이지만 리셋할 때 (스크롤 X)
+  const resetPageSilently = (page) => {
+    setSearchParams(page === 1 ? {} : { page }, { replace: false });
+  };
+
   const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-    setCurrentPage(1);
+    const value = e.target.value;
+    setSearchTerm(value);
+    sessionStorage.setItem('home-search-term', value);
+    resetPageSilently(1);   // ← 스크롤 애니메이션 없이 조용히 1페이지로
   };
 
   if (loading) {
@@ -109,7 +140,7 @@ export default function HomePage() {
 
   return (
     <div className="home-container">
-      <h2 className="page-title">뮤지컬 데이터 조회</h2>
+      <h2 className="page-title">뮤지컬 검색</h2>
 
       <div className="search-container">
         <input
@@ -124,7 +155,13 @@ export default function HomePage() {
       {currentMusicals.length > 0 ? (
         <div className="musical-grid">
           {currentMusicals.map((m) => (
-            <MusicalCard key={m.id} musical={m} />
+            <MusicalCard
+              key={m.id}
+              musical={m}
+              onBeforeNavigate={() =>
+                sessionStorage.setItem('home-scroll-y', String(window.scrollY))
+              }
+            />
           ))}
         </div>
       ) : (
@@ -134,7 +171,7 @@ export default function HomePage() {
       <div className="pagination" ref={paginationRef}>
         <button
           disabled={!hasPrevBlock}
-          onClick={() => setCurrentPage(blockStart - pagesPerBlock)}
+          onClick={() => goToPage(blockStart - pagesPerBlock)}
         >
           &lt;
         </button>
@@ -143,7 +180,7 @@ export default function HomePage() {
           <button
             key={page}
             className={currentPage === page ? 'active' : ''}
-            onClick={() => setCurrentPage(page)}
+            onClick={() => goToPage(page)}
           >
             {page}
           </button>
@@ -151,7 +188,7 @@ export default function HomePage() {
 
         <button
           disabled={!hasNextBlock}
-          onClick={() => setCurrentPage(blockEnd + 1)}
+          onClick={() => goToPage(blockEnd + 1)}
         >
           &gt;
         </button>

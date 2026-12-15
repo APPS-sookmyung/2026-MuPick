@@ -1,26 +1,133 @@
+
 .recommend-container {
   width: 100%;
   max-width: 1300px;
   margin: 0 auto;
-  padding: 0px 20px 16px;
+  padding: 0 20px 30px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
 
-.recommend-card {
-  background-color: #f0f7ff;
-  border-radius: 12px;
-  padding: 16px;
+/* 취향 선택 화면 */
+.recommend-start-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+  gap: 40px;
+  align-items: start;
 }
 
-.recommend-title {
+.taste-section h3 {
   font-size: 16px;
-  margin-bottom: 8px;
+  margin: 12px 0 18px;
 }
 
-.recommend-reason {
-  color: #444;
-  line-height: 1.4;
+.random-section h3 {
+  font-size: 16px;
+  margin: 12px 0 18px;
+  text-align: center;
+}
+
+.recommend-intro {
+  color: #666;
   font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.taste-group {
+  margin-bottom: 22px;
+}
+
+.taste-group h4 {
+  font-size: 14px;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.taste-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.taste-option {
+  border: none;
+  border-radius: 5px;
+  padding: 9px 16px;
+  min-width: 85px;
+  background-color: #f0f7ff;
+  color: #444;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.15s;
+}
+
+.taste-option:hover {
+  background-color: #dceeff;
+}
+
+.taste-option.selected {
+  background-color: #5795d6;
+  color: white;
+  font-weight: 600;
+}
+
+.taste-submit {
+  margin-top: 12px;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 5px;
+  background-color: #5795d6;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  transition: 0.15s;
+}
+
+.taste-submit:hover {
+  background-color: #397bbd;
+}
+
+.taste-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 랜덤 추천 */
+.random-section {
+  min-width: 0;
+}
+
+.random-card {
+  max-width: 230px;
+  margin: 0 auto;
+}
+
+.recommend-error {
+  color: #d9534f;
+  font-size: 14px;
+  margin: 16px 0;
+}
+
+/* 모바일 */
+@media (max-width: 768px) {
+  .recommend-start-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .random-section {
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+  }
+
+  .random-card {
+    max-width: 200px;
+  }
+
+  .taste-option {
+    min-width: auto;
+    padding: 7px 12px;
+    font-size: 10px;
+  }
 }

@@ -7,10 +7,12 @@ import { getUserFavorites } from './services/userService';
 import './App.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
 import MusicalPage from './pages/MusicalPage';
 import RecommendPage from './pages/RecommendPage';
+import RecommendResultPage from './pages/RecommendResultPage';
 import MyPage from './pages/MyPage';
 
 export default function App() {
@@ -43,6 +45,7 @@ export default function App() {
   /* 라우팅 및 접근 제어 */
   return (
     <Router>
+      <ScrollToTop />
       <div className="app-layout">
         {user && <Header />}
 
@@ -73,9 +76,14 @@ export default function App() {
                 )
               } 
             />
-            <Route 
-              path="/recommend" 
-              element={user ? <RecommendPage user={user} /> : <Navigate to="/" />} 
+            <Route
+              path="/recommend"
+              element={<RecommendPage user={user} favorites={favorites} />}
+            />
+
+            <Route
+              path="/recommend/result"
+              element={<RecommendResultPage user={user} favorites={favorites} />}
             />
             <Route 
               path="/mypage" 

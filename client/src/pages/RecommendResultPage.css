@@ -1,0 +1,116 @@
+.recommend-container {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 20px 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.recommend-card {
+  background-color: #f0f7ff;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.recommend-title {
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.recommend-reason {
+  color: #444;
+  line-height: 1.5;
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+/* 선택한 취향 */
+.selected-profile {
+  margin-bottom: 24px;
+}
+
+.selected-profile h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.selected-profile p {
+  color: #666;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 추천 결과 */
+.recommend-results {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 180px));
+  justify-content: center;
+  align-items: start;
+  gap: 20px;
+  margin-top: 12px;
+  margin-bottom: 30px;
+}
+
+.recommend-item {
+  min-width: 0;
+  width: 100%;
+}
+
+.recommend-item .musical-card {
+  height: auto;
+}
+
+.recommend-score {
+  color: #5795d6;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 6px;
+}
+
+.recommend-tags {
+  color: #777;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.recommend-empty {
+  text-align: center;
+  color: #777;
+  padding: 40px 0;
+}
+
+.recommend-error {
+  color: #d9534f;
+  font-size: 14px;
+  margin: 16px 0;
+}
+
+.taste-submit {
+  width: 100%;
+  max-width: 300px;
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .recommend-card {
+    padding: 18px;
+  }
+
+  .recommend-results {
+    grid-template-columns: repeat(2, minmax(0, 150px));
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .recommend-tags {
+    font-size: 10px;
+  }
+  .recommend-reason {
+    font-size: 12px;
+  }
+}

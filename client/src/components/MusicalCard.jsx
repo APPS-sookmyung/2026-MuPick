@@ -1,14 +1,17 @@
 import { useNavigate } from 'react-router-dom';
 import './MusicalCard.css';
 
-export default function MusicalCard({ musical }) {
+export default function MusicalCard({ musical, onBeforeNavigate }) {
   const navigate = useNavigate();
 
   return (
     <div
       className="musical-card"
       style={{ '--poster': `url("${musical.poster}")` }}
-      onClick={() => navigate(`/musical/${musical.id}`)}
+      onClick={() => {
+        onBeforeNavigate?.();
+        navigate(`/musical/${musical.id}`);
+      }}
     >
       <img
         src={musical.poster}

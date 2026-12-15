@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from routers import recommend
 
 app = FastAPI()
 
@@ -17,9 +18,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(recommend.router)
+
 # JSON 데이터 파일 경로
 DATA_PATH = Path(__file__).resolve().parent / "data" / "works_tagged.json"
-
 
 # 공연 데이터 전체 조회
 @app.get("/performances")

@@ -1,4 +1,3 @@
-
 import { db } from '../firebase';
 import {
   doc,
@@ -9,7 +8,7 @@ import {
 } from 'firebase/firestore';
 
 // 1. 유저 찜 목록에 뮤지컬 추가
-export const addFavorite = async (userId, musical, selectedTag) => {
+export const addFavorite = async (userId, musical, selectedTags) => {
   try {
     const favRef = doc(
       db,
@@ -23,7 +22,9 @@ export const addFavorite = async (userId, musical, selectedTag) => {
       musicalId: musical.id,
       name: musical.name,
       poster: musical.poster,
-      selectedTag: selectedTag || '기본 추천',
+      selectedTags: Array.isArray(selectedTags) && selectedTags.length > 0
+        ? selectedTags
+        : ['기본 추천'],
       likedAt: new Date()
     });
 

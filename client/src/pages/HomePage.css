@@ -29,9 +29,11 @@
 
 .musical-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 모바일: 무조건 2열 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   padding: 10px 0;
+  min-height: 420px; /* 한 페이지(itemsPerPage=12)가 채울 수 있는 최소 높이로 고정 */
+  align-content: start;
 }
 
 /* 태블릿 (768px 이상): 3~4열 */
