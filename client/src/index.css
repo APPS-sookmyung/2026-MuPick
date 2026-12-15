@@ -26,9 +26,6 @@ body {
   padding: 0;
   background-color: #ffffff;
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
 }
 
 #root {

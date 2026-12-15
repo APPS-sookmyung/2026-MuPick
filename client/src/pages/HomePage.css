@@ -2,7 +2,7 @@
   width: 100%;
   max-width: 1300px;
   margin: 0 auto;
-  padding: 16px 20px;
+  padding: 0px 20px 16px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -11,36 +11,44 @@
 .page-title {
   font-size: 22px;     /* 타이틀 폰트 크기 정리 */
   font-weight: bold;
-  margin-bottom: 20px;
+  margin-bottom: 15px;
 }
 
 .search-container {
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .search-input {
   width: 100%;
   padding: 10px 14px;
   border: 1px solid #ddd;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 13px;
   box-sizing: border-box;
 }
 
-/* 🎯 최대 6열까지만 생성되도록 고정 가변 그리드 */
 .musical-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-  gap: 12px;
-  justify-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
   padding: 10px 0;
+  min-height: 420px; /* 한 페이지(itemsPerPage=12)가 채울 수 있는 최소 높이로 고정 */
+  align-content: start;
 }
 
-/* PC 화면 (1200px 이상)에서 무조건 6열 고정 (최대 12개 배치) */
+/* 태블릿 (768px 이상): 3~4열 */
+@media (min-width: 768px) {
+  .musical-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* PC (1200px 이상): 6열 유지, 간격만 넓게 */
 @media (min-width: 1200px) {
   .musical-grid {
-    grid-template-columns: repeat(6, 1fr);
-    gap : 16px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 28px 40px; /* 세로 28px, 가로 40px */
   }
 }
 
@@ -57,15 +65,20 @@
   justify-content: center;
   align-items: center;
   gap: 6px;
+  width: 100%;
   margin-top: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 0%;
+  overflow: hidden; /* 계산 오차 시 줄바꿈/넘침 방지 */
 }
 
 .pagination button {
-  padding: 5px 10px;
+  flex: 0 0 auto;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
   border: 1px solid #ddd;
   background-color: #fff;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12px;
   cursor: pointer;
 }
@@ -78,6 +91,6 @@
 }
 
 .pagination button:disabled {
-  opacity: 0.3;
+  opacity: 0.7;
   cursor: not-allowed;
 }

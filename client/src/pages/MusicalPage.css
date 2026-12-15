@@ -32,7 +32,9 @@
 
 .detail-poster-img {
   width: 100%;
-  max-width: 220px;
+  max-width: 160px;
+  position: relative;
+  top: 10px;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: 10px;
@@ -69,24 +71,41 @@
 }
 
 .like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 10px 18px;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #4a91e2d0;
   background-color: #fff;
   cursor: pointer;
   font-size: 14px;
   font-weight: bold;
   transition: background-color 0.15s ease;
+  color : #4a91e2d0;
 }
 
 .like-btn:active {
   background-color: #f5f5f5;
 }
 
+.heart-icon {
+  font-size: 16px;
+  color: #4a91e2d0;
+  position: relative;
+  top: 1px;
+}
+
+.heart-icon.liked {
+  color: #4a91e2d0;
+  position: relative;
+  top: 1px;
+}
+
 .tag-info {
   margin-top: 12px;
   font-size: 13px;
-  color: #4A90E2;
+  color: #4a91e2d0;
   font-weight: 600;
 }
 
@@ -106,7 +125,7 @@
   }
 
   .detail-poster-img {
-    max-width: 360px;         /* PC 포스터 크기 고정 */
+    max-width: 320px;         /* PC 포스터 크기 고정 */
     margin-bottom: 0;
     flex-shrink: 0;
   }

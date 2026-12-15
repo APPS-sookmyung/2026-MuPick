@@ -1,0 +1,35 @@
+/* components/Footer.css */
+.app-footer {
+  background-color: #f8f8fa;
+  margin-top: 40px;
+}
+
+/* home-container, header-inner와 동일한 기준 */
+.footer-inner {
+  width: 100%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-source,
+.footer-copy {
+  margin: 0;
+  font-size: 12px;
+  color: #888;
+  line-height: 1.5;
+}
+
+.footer-source a {
+  color: #666;
+  text-decoration: underline;
+}
+
+.footer-source a:hover {
+  color: #4A90E2;
+}

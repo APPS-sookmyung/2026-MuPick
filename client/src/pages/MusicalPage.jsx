@@ -1,65 +1,129 @@
-// MusicalPage.jsx
+
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import musicalsData from '../mock/musical_dummy.json';
 import { addFavorite, removeFavorite } from '../services/userService';
+import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import './MusicalPage.css';
 
 export default function MusicalPage({ user, favorites, setFavorites }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  
-  const musical = musicalsData.find((m) => m.id === Number(id));
-  
-  // Firestore 객체 구조(f.musicalId)와 기본 json 구조(f.id) 모두 대응
+
+  const [musical, setMusical] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // FastAPI에서 공연 데이터 가져오기
+  useEffect(() => {
+    const fetchMusical = async () => {
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/performances`);
+        if (!response.ok) {
+          throw new Error('공연 데이터를 불러오지 못했습니다.');
+        }
+
+        const data = await response.json();
+
+        // 실제 공연 ID는 PF로 시작하는 문자열
+        const foundMusical = data.find(
+          (m) => String(m.id) === String(id)
+        );
+
+        setMusical(foundMusical || null);
+      } catch (err) {
+        console.error('공연 상세 조회 실패:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMusical();
+  }, [id]);
+
+  // 찜 여부 확인
   const isLiked = favorites.some(
     (f) => String(f.musicalId || f.id) === String(musical?.id)
   );
+  
+  const tags = [
+    musical?.production,
+    ...(musical?.feature || [])
+  ].filter(Boolean);
 
+  // 찜하기 / 찜 취소
   const toggleFavorite = async () => {
     if (!user) {
-      alert("로그인이 필요한 기능입니다.");
+      alert('로그인이 필요한 기능입니다.');
       return;
     }
 
+    if (!musical) return;
+
     if (isLiked) {
-      // 🎯 1. Firestore DB에서 찜 삭제
       await removeFavorite(user.uid, musical.id);
-      // 🎯 2. React 상태 업데이트
-      setFavorites(favorites.filter(
-        (f) => String(f.musicalId || f.id) !== String(musical.id)
-      ));
+
+      setFavorites(
+        favorites.filter(
+          (f) => String(f.musicalId || f.id) !== String(musical.id)
+        )
+      );
     } else {
-      const selectedTag = "비극적 스토리";
-      // 🎯 1. Firestore DB에 찜 추가
-      await addFavorite(user.uid, musical, selectedTag);
-      // 🎯 2. React 상태 업데이트
+      await addFavorite(user.uid, musical, tags);
+
       setFavorites([
         ...favorites,
         {
           musicalId: musical.id,
           id: musical.id,
-          title: musical.title,
-          posterUrl: musical.posterUrl,
-          selectedTag: selectedTag
+          name: musical.name,
+          poster: musical.poster,
+          selectedTags: tags
         }
       ]);
     }
   };
 
-  if (!musical) return <div className="musical-detail-container">작품을 찾을 수 없습니다.</div>;
+  if (loading) {
+    return (
+      <div className="musical-detail-container">
+        공연 정보를 불러오는 중...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="musical-detail-container">
+        오류: {error}
+      </div>
+    );
+  }
+
+  if (!musical) {
+    return (
+      <div className="musical-detail-container">
+        작품을 찾을 수 없습니다.
+      </div>
+    );
+  }
 
   return (
     <div className="musical-detail-container">
-      {/* 상단 뒤로가기 버튼 */}
-      <button className="back-btn" onClick={() => navigate(-1)} aria-label="뒤로가기">
-        <svg 
-          width="24" 
-          height="24" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="2" 
-          strokeLinecap="round" 
+      {/* 뒤로 가기 */}
+      <button
+        className="back-btn"
+        onClick={() => navigate(-1)}
+        aria-label="뒤로가기"
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
           strokeLinejoin="round"
         >
           <path d="M19 12H5" />
@@ -68,21 +132,49 @@ export default function MusicalPage({ user, favorites, setFavorites }) {
       </button>
 
       {/* 포스터 */}
-      <img 
-        src={musical.posterUrl} 
-        alt={musical.title} 
-        className="detail-poster-img" 
+      <img
+        src={musical.poster}
+        alt={musical.name}
+        className="detail-poster-img"
       />
-      
-      {/* 오른쪽 정보 묶음 */}
+
+      {/* 공연 정보 */}
       <div className="detail-info-content">
-        <h2 className="detail-title">{musical.title}</h2>
-        <p className="detail-meta">장르: {musical.genre} | 극장: {musical.venue}</p>
-        <p className="detail-desc">{musical.desc}</p>
+        <h2 className="detail-title">{musical.name}</h2>
+
+        <p className="detail-meta">
+          장르: {musical.genre?.join(', ')}
+          {' | '}
+          극장: {musical.volume}
+        </p>
+
+        <p className="detail-meta">
+          공연 시간: {musical.time}
+          {' | '}
+          관람 연령: {musical.age}
+        </p>
+
+        <p className="detail-desc">
+          {musical.plot}
+        </p>
+
         <button className="like-btn" onClick={toggleFavorite}>
-          {isLiked ? "❤️ 찜 취소" : "🤍 찜하기"}
+          {isLiked ? (
+            <>
+              <FaHeart className="heart-icon liked" /> 찜 취소
+            </>
+          ) : (
+            <>
+              <FaRegHeart className="heart-icon" /> 찜 하기
+            </>
+          )}
         </button>
-        {isLiked && <p className="tag-info">선택된 이유 태그: #비극적 스토리</p>}
+
+        {isLiked && (
+          <p className="tag-info">
+            작품 태그: {tags.map((t) => `#${t}`).join(' ')}
+          </p>
+        )}
       </div>
     </div>
   );
